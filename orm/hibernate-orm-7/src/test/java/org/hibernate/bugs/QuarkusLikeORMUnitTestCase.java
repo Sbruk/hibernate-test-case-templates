@@ -1,5 +1,7 @@
 package org.hibernate.bugs;
 
+import jakarta.persistence.EntityManager;
+
 import org.hibernate.cfg.AvailableSettings;
 
 import org.hibernate.testing.bytecode.enhancement.CustomEnhancementContext;
@@ -19,6 +21,7 @@ import org.junit.jupiter.api.Test;
  */
 @DomainModel(
 		annotatedClasses = {
+				TestEntity.class
 				// Add your entities here, e.g.:
 				// Foo.class,
 				// Bar.class
@@ -42,7 +45,9 @@ import org.junit.jupiter.api.Test;
 				@Setting(name = AvailableSettings.ORDER_UPDATES, value = "true"),
 
 				// Add your own settings that are a part of your quarkus configuration:
-				// @Setting( name = AvailableSettings.SOME_CONFIGURATION_PROPERTY, value = "SOME_VALUE" ),
+				@Setting( name = AvailableSettings.DEFAULT_SCHEMA, value = "BASE_SCHEMA" ),
+				@Setting( name = "jakarta.persistence.schema-generation.create-source", value = "script" ),
+				@Setting( name = "jakarta.persistence.schema-generation.create-script-source", value = "init.sql")
 		}
 )
 @SessionFactory
@@ -53,8 +58,20 @@ class QuarkusLikeORMUnitTestCase {
 	// Add your tests, using standard JUnit.
 	@Test
 	void hhh123Test(SessionFactoryScope scope) throws Exception {
+		scope.fromTransaction(session -> {
+			TestEntity testEntity = new TestEntity();
+			testEntity.setId(1);
+			session.persist(testEntity);
+			return testEntity.getId();
+		});
+
 		scope.inTransaction( session -> {
-			// Do stuff...
+			try(EntityManager em = session.getEntityManagerFactory().createEntityManager()) {
+				TestEntity entity1 = em.find(TestEntity.class, 1L);
+				System.out.println("");
+				System.out.println("entity1.getId(): " + entity1.getId());
+				System.out.println("");
+			}
 		} );
 	}
 }

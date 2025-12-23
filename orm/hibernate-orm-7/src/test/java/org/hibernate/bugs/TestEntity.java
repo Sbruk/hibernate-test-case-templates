@@ -1,4 +1,4 @@
-package org.hibernate.envers.bugs.entities;
+package org.hibernate.bugs;
 
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
